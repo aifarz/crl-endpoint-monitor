@@ -1,0 +1,52 @@
+# ─── Uptime monitor configuration ──────────────────────────────────────────
+# Copy this file to config.yaml and edit it:
+#     cp config.yaml.example config.yaml
+#
+# Secrets do NOT live here. The Telegram bot token and chat id are read from
+# the environment variables TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (see the
+# README / the systemd EnvironmentFile).
+
+# ── Timing tunables (all optional; defaults shown) ─────────────────────────
+
+# How often a full check of every target runs, in seconds. Cycles run on a
+# fixed cadence (no drift) and never overlap.
+check_interval_seconds: 300
+
+# Hard total timeout for a single HTTP GET — connect + read combined — in
+# seconds. A target that does not respond within this window fails the check.
+request_timeout_seconds: 60
+
+# When a target fails, wait this many seconds and then re-check it once. If the
+# re-check succeeds it was a transient blip (logged, no alert). If it fails
+# again the target is CONFIRMED DOWN and the alert logic runs.
+confirm_delay_seconds: 60
+
+# Re-send a reminder for a target that stays DOWN, at most once per this many
+# minutes. 0 (the default) disables reminders: you get one DOWN alert, then
+# silence until it RECOVERS.
+repeat_alert_minutes: 0
+
+# ── Targets (required: a non-empty list) ───────────────────────────────────
+# Each target needs:
+#   name  - a label used in logs and alerts (must be unique)
+#   url   - an http:// or https:// URL
+#   type  - "http" (a generic endpoint) or "crl" (a CRL distribution point).
+#           Both are checked identically today; the field exists so CRL-specific
+#           validation can be added later without a config change.
+# Optional:
+#   accepted_status - a list of status codes treated as healthy.
+#                     Defaults to any 2xx (200-299) when omitted.
+targets:
+  - name: Example homepage
+    url: https://example.com/
+    type: http
+
+  - name: Example API health
+    url: https://example.com/health
+    type: http
+    accepted_status: [200, 204]
+
+  - name: DigiCert CRL
+    url: http://crl3.digicert.com/sha2-ev-server-g3.crl
+    type: crl
+    accepted_status: [200]

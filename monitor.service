@@ -1,0 +1,45 @@
+[Unit]
+Description=HTTP/CRL uptime monitor
+# Wait for the network to be up before starting.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# Run as an unprivileged account that owns the install directory.
+# Create one with: sudo useradd --system --no-create-home --shell /usr/sbin/nologin monitor
+User=monitor
+Group=monitor
+
+# Directory containing config.yaml and the uptime_monitor/ package.
+WorkingDirectory=/opt/uptime-monitor
+
+# Secrets (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) live here — NOT in config.yaml.
+# Lock it down: sudo chmod 600 /etc/uptime-monitor/secrets.env
+EnvironmentFile=/etc/uptime-monitor/secrets.env
+
+# Use the virtualenv's interpreter so dependencies are isolated.
+ExecStart=/opt/uptime-monitor/.venv/bin/python -m uptime_monitor
+
+# Restart on any exit (crash, config error, etc.), backing off 10s each time.
+Restart=always
+RestartSec=10
+
+# Send a SIGTERM on stop; the app handles it for a graceful shutdown.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Logs go to stdout/stderr -> journald.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=uptime-monitor
+
+# ── Light hardening (optional but recommended) ─────────────────────────────
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

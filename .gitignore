@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local config & secrets — never commit these (use the .example / env vars)
+config.yaml
+*.env
+secrets.env
+
+# Logs / local run artifacts
+*.log
+run.err
+tmp_*
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
